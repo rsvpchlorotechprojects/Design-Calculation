@@ -1,0 +1,2624 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chlorination System Calculator</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto+Mono:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-primary: #0a0e1a;
+        --bg-secondary: #12171f;
+        --bg-tertiary: #1a2332;
+        --accent-cyan: #00ffd5;
+        --accent-blue: #0088ff;
+        --accent-purple: #b366ff;
+        --text-primary: #e8f0ff;
+        --text-secondary: #8fa3c4;
+        --border-color: #2a3f5f;
+        --success: #00ff88;
+        --warning: #ffa500;
+        --danger: #ff3366;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Roboto Mono", monospace;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        line-height: 1.6;
+        min-height: 100vh;
+        background-image:
+          radial-gradient(
+            circle at 20% 30%,
+            rgba(0, 136, 255, 0.05) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 80% 70%,
+            rgba(179, 102, 255, 0.05) 0%,
+            transparent 50%
+          );
+        position: relative;
+        overflow-x: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(0, 255, 213, 0.02) 2px,
+          rgba(0, 255, 213, 0.02) 4px
+        );
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 40px 20px;
+        position: relative;
+        z-index: 2;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 60px;
+        padding: 40px 20px;
+        background: linear-gradient(
+          135deg,
+          var(--bg-secondary) 0%,
+          var(--bg-tertiary) 100%
+        );
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      header::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(
+          circle,
+          rgba(0, 255, 213, 0.1) 0%,
+          transparent 70%
+        );
+        animation: pulse 8s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1) rotate(0deg);
+        }
+        50% {
+          transform: scale(1.1) rotate(180deg);
+        }
+      }
+
+      h1 {
+        font-family: "Orbitron", sans-serif;
+        font-size: 3.5rem;
+        font-weight: 900;
+        letter-spacing: 4px;
+        background: linear-gradient(
+          135deg,
+          var(--accent-cyan) 0%,
+          var(--accent-blue) 50%,
+          var(--accent-purple) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+        position: relative;
+        z-index: 1;
+        animation: glow 3s ease-in-out infinite;
+      }
+
+      @keyframes glow {
+        0%,
+        100% {
+          filter: drop-shadow(0 0 20px rgba(0, 255, 213, 0.3));
+        }
+        50% {
+          filter: drop-shadow(0 0 40px rgba(0, 255, 213, 0.6));
+        }
+      }
+
+      .subtitle {
+        font-family: "Roboto Mono", monospace;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        position: relative;
+        z-index: 1;
+      }
+
+      .calculator-form {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 40px;
+        margin-bottom: 40px;
+      }
+
+      .section {
+        margin-bottom: 40px;
+        padding: 30px;
+        background: var(--bg-tertiary);
+        border-left: 4px solid var(--accent-cyan);
+        border-radius: 4px;
+      }
+
+      .section-title {
+        font-family: "Orbitron", sans-serif;
+        font-size: 1.3rem;
+        color: var(--accent-cyan);
+        margin-bottom: 25px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .section-title::before {
+        content: "▸";
+        font-size: 1.5rem;
+      }
+
+      .input-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+      }
+
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      label {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        letter-spacing: 1px;
+        font-weight: 500;
+      }
+
+      input[type="number"],
+      input[type="text"] {
+        background: var(--bg-primary);
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        padding: 12px 15px;
+        color: var(--text-primary);
+        font-family: "Roboto Mono", monospace;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: var(--accent-cyan);
+        box-shadow: 0 0 0 3px rgba(0, 255, 213, 0.1);
+      }
+
+      input::placeholder {
+        color: var(--text-secondary);
+        opacity: 0.5;
+      }
+
+      .dosing-point {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 25px;
+        margin-bottom: 20px;
+      }
+
+      .dosing-point-title {
+        font-family: "Orbitron", sans-serif;
+        font-size: 1rem;
+        color: var(--accent-blue);
+        margin-bottom: 20px;
+        letter-spacing: 1px;
+      }
+
+      .btn {
+        background: linear-gradient(
+          135deg,
+          var(--accent-cyan) 0%,
+          var(--accent-blue) 100%
+        );
+        color: var(--bg-primary);
+        border: none;
+        border-radius: 4px;
+        padding: 15px 40px;
+        font-family: "Orbitron", sans-serif;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .btn::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: translate(-50%, -50%);
+        transition:
+          width 0.6s,
+          height 0.6s;
+      }
+
+      .btn:hover::before {
+        width: 300px;
+        height: 300px;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(0, 255, 213, 0.3);
+      }
+
+      .btn-container {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        margin-top: 40px;
+      }
+
+      .results {
+        background: #0f141c;
+        border: 1px solid #222b38;
+        border-radius: 8px;
+        padding: 28px;
+        display: none;
+      }
+
+      .results.show {
+        display: block;
+        animation: slideIn 0.5s ease-out;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .results-title {
+        font-family: "Roboto Mono", monospace;
+        font-size: 1.25rem;
+        color: #f8fafc;
+        margin-bottom: 20px;
+        text-align: left;
+        letter-spacing: 0;
+        text-transform: none;
+      }
+
+      .result-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 0 24px;
+      }
+
+      .result-card {
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid #222b38;
+        border-radius: 0;
+        padding: 14px 0;
+        transition: border-color 0.2s ease;
+        position: relative;
+      }
+
+      .result-card::before {
+        display: none;
+      }
+
+      .result-card:hover {
+        border-color: #334155;
+      }
+
+      .result-label {
+        font-size: 0.75rem;
+        color: #8ea0b8;
+        letter-spacing: 0;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+      }
+
+      .result-value {
+        font-family: "Roboto Mono", monospace;
+        font-size: 1.35rem;
+        color: #f8fafc;
+        font-weight: 700;
+        word-break: break-word;
+      }
+
+      .result-unit {
+        font-size: 0.8rem;
+        color: #8ea0b8;
+        font-weight: 400;
+        margin-left: 5px;
+      }
+
+      .diffuser-results {
+        margin-top: 28px;
+        padding-top: 24px;
+        border-top: 1px solid #222b38;
+      }
+
+      .diffuser-card {
+        background: #0b0f16;
+        border: 1px solid #222b38;
+        border-radius: 8px;
+        padding: 22px;
+        margin-bottom: 18px;
+      }
+
+      .diffuser-title {
+        font-family: "Roboto Mono", monospace;
+        font-size: 1rem;
+        color: #f8fafc;
+        margin-bottom: 14px;
+        letter-spacing: 0;
+      }
+
+      .error-message {
+        background: rgba(255, 51, 102, 0.1);
+        border: 1px solid var(--danger);
+        color: var(--danger);
+        padding: 15px 20px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        font-size: 0.9rem;
+      }
+
+      @media (max-width: 768px) {
+        h1 {
+          font-size: 2rem;
+        }
+
+        .input-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .result-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .boq-wrapper {
+        margin-top: 30px;
+      }
+
+      .boq-area-title {
+        font-family: "Orbitron", sans-serif;
+        color: var(--accent-cyan);
+        margin-top: 40px;
+        margin-bottom: 15px;
+        font-size: 1rem;
+        letter-spacing: 1px;
+      }
+
+      .boq-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 30px;
+      }
+
+      .boq-table th,
+      .boq-table td {
+        border: 1px solid #2a3f5f;
+        padding: 10px;
+        font-size: 13px;
+      }
+
+      .boq-table th {
+        background: #12171f;
+        color: #00ffd5;
+      }
+
+      .boq-table td {
+        background: #0a0e1a;
+        color: #ffffff;
+      }
+
+      .boq-table input {
+        width: 100%;
+        background: #111827;
+        border: 1px solid #334155;
+        color: white;
+        padding: 6px;
+      }
+
+      .area-total {
+        text-align: right;
+        margin-bottom: 25px;
+        font-size: 15px;
+        color: #00ffd5;
+      }
+
+      .grand-total {
+        margin-top: 30px;
+        padding: 20px;
+        background: #12171f;
+        border: 2px solid #00ffd5;
+        font-size: 20px;
+        text-align: right;
+        color: #00ffd5;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Chlorination System</h1>
+        <p class="subtitle">Engineering Calculator</p>
+      </header>
+
+      <div class="calculator-form">
+        <div id="errorContainer"></div>
+
+        <!-- Basic Parameters -->
+        <div class="section">
+          <h3 class="section-title">Basic Parameters</h3>
+          <div class="input-grid">
+            <div class="input-group">
+              <label>Working Time (hours)</label>
+              <input
+                type="number"
+                id="workingTime"
+                step="0.01"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Flow Rate (m³/hr)</label>
+              <input
+                type="number"
+                id="flowRateM3"
+                step="0.01"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Flow Rate (kg/hr)</label>
+              <input
+                type="number"
+                id="flowRateKg"
+                step="0.01"
+                placeholder="0"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Velocity Parameters -->
+        <div class="section">
+          <h3 class="section-title">Velocity Parameters</h3>
+          <div class="input-grid">
+            <div class="input-group">
+              <label>Input Velocity Gas (m/s)</label>
+              <input
+                type="number"
+                id="velocityGas"
+                step="0.01"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Input Suction Velocity (m/s)</label>
+              <input
+                type="number"
+                id="velocitySuction"
+                step="0.01"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Input Discharge Velocity (m/s)</label>
+              <input
+                type="number"
+                id="velocityDischarge"
+                step="0.01"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Input Velocity Solution (m/s)</label>
+              <input
+                type="number"
+                id="velocitySolution"
+                step="0.01"
+                placeholder="0"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Suction Line Parameters -->
+        <div class="section">
+          <h3 class="section-title">Suction Line Parameters</h3>
+          <div class="input-grid">
+            <div class="input-group">
+              <label>Absolute Roughness (mm)</label>
+              <input
+                type="number"
+                id="roughnessSuction"
+                step="0.001"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Pipe Line Length (m)</label>
+              <input
+                type="number"
+                id="lengthSuction"
+                step="0.01"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>P Suction (bar)</label>
+              <input type="number" id="pSuction" step="0.01" placeholder="0" />
+            </div>
+            <div class="input-group">
+              <label>Z Suction Surface (m)</label>
+              <input
+                type="number"
+                id="zSuctionSurface"
+                step="0.01"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Z Suction Centerline (m)</label>
+              <input
+                type="number"
+                id="zSuctionCenterline"
+                step="0.01"
+                placeholder="0"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Discharge Line Parameters -->
+        <div class="section">
+          <h3 class="section-title">Discharge Line Parameters</h3>
+          <div class="input-grid">
+            <div class="input-group">
+              <label>Absolute Roughness (mm)</label>
+              <input
+                type="number"
+                id="roughnessDischarge"
+                step="0.001"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Pipe Line Length (m)</label>
+              <input
+                type="number"
+                id="lengthDischarge"
+                step="0.01"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>P Discharge (bar)</label>
+              <input
+                type="number"
+                id="pDischarge"
+                step="0.01"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Z Discharge Surface (m)</label>
+              <input
+                type="number"
+                id="zDischargeSurface"
+                step="0.01"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Z Discharge Centerline (m)</label>
+              <input
+                type="number"
+                id="zDischargeCenterline"
+                step="0.01"
+                placeholder="0"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Fittings - Suction Line -->
+        <div class="section">
+          <h3 class="section-title">Fittings - Suction Line</h3>
+          <div class="input-grid">
+            <div class="input-group">
+              <label>90° Standard Elbow</label>
+              <input
+                type="number"
+                id="elbow90Suction"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>45° Standard Elbow</label>
+              <input
+                type="number"
+                id="elbow45Suction"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>90° Long Radius Elbow</label>
+              <input
+                type="number"
+                id="elbowLRSuction"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Tee – Straight Through</label>
+              <input
+                type="number"
+                id="teeStraightSuction"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Tee – Branch Flow</label>
+              <input
+                type="number"
+                id="teeBranchSuction"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Gate Valve (Full Open)</label>
+              <input
+                type="number"
+                id="gateValveSuction"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Ball Valve (Full Open)</label>
+              <input
+                type="number"
+                id="ballValveSuction"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Manifold Valve</label>
+              <input
+                type="number"
+                id="manifoldValveSuction"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Globe Valve (Full Open)</label>
+              <input
+                type="number"
+                id="globeValveSuction"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Swing Check Valve</label>
+              <input
+                type="number"
+                id="swingCheckSuction"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Butterfly Valve (Full Open)</label>
+              <input
+                type="number"
+                id="butterflyValveSuction"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Diaphragm Valve</label>
+              <input
+                type="number"
+                id="diaphragmValveSuction"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Non-Return Valve (NRV)</label>
+              <input type="number" id="nrvSuction" step="1" placeholder="0" />
+            </div>
+            <div class="input-group">
+              <label>Flow meter (rotameter)</label>
+              <input
+                type="number"
+                id="flowmeterSuction"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Union</label>
+              <input type="number" id="unionSuction" step="1" placeholder="0" />
+            </div>
+            <div class="input-group">
+              <label>Connector</label>
+              <input
+                type="number"
+                id="connectorSuction"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Coupling</label>
+              <input
+                type="number"
+                id="couplingSuction"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Reducer</label>
+              <input
+                type="number"
+                id="reducerSuction"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Reducer (Tapered)</label>
+              <input
+                type="number"
+                id="reducerTaperedSuction"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Fittings - Discharge Line -->
+        <div class="section">
+          <h3 class="section-title">Fittings - Discharge Line</h3>
+          <div class="input-grid">
+            <div class="input-group">
+              <label>90° Standard Elbow</label>
+              <input
+                type="number"
+                id="elbow90Discharge"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>45° Standard Elbow</label>
+              <input
+                type="number"
+                id="elbow45Discharge"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>90° Long Radius Elbow</label>
+              <input
+                type="number"
+                id="elbowLRDischarge"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Tee – Straight Through</label>
+              <input
+                type="number"
+                id="teeStraightDischarge"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Tee – Branch Flow</label>
+              <input
+                type="number"
+                id="teeBranchDischarge"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Gate Valve (Full Open)</label>
+              <input
+                type="number"
+                id="gateValveDischarge"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Ball Valve (Full Open)</label>
+              <input
+                type="number"
+                id="ballValveDischarge"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Manifold Valve</label>
+              <input
+                type="number"
+                id="manifoldValveDischarge"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Globe Valve (Full Open)</label>
+              <input
+                type="number"
+                id="globeValveDischarge"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Swing Check Valve</label>
+              <input
+                type="number"
+                id="swingCheckDischarge"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Butterfly Valve (Full Open)</label>
+              <input
+                type="number"
+                id="butterflyValveDischarge"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Diaphragm Valve</label>
+              <input
+                type="number"
+                id="diaphragmValveDischarge"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Non-Return Valve (NRV)</label>
+              <input type="number" id="nrvDischarge" step="1" placeholder="0" />
+            </div>
+            <div class="input-group">
+              <label>Flow meter (rotameter)</label>
+              <input
+                type="number"
+                id="flowmeterDischarge"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Union</label>
+              <input
+                type="number"
+                id="unionDischarge"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Connector</label>
+              <input
+                type="number"
+                id="connectorDischarge"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Coupling</label>
+              <input
+                type="number"
+                id="couplingDischarge"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Reducer</label>
+              <input
+                type="number"
+                id="reducerDischarge"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label>Reducer (Tapered)</label>
+              <input
+                type="number"
+                id="reducerTaperedDischarge"
+                step="1"
+                placeholder="0"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Injector Parameters -->
+        <div class="section">
+          <h3 class="section-title">Injector Parameters</h3>
+          <div class="input-grid">
+            <div class="input-group">
+              <label>P Injector Loss (bar)</label>
+              <input
+                type="number"
+                id="pInjectorLoss"
+                step="0.01"
+                placeholder="0"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Dosing Configuration -->
+        <div class="section">
+          <h3 class="section-title">Dosing Configuration</h3>
+          <div class="input-grid">
+            <div class="input-group">
+              <label>No of Dosing Points</label>
+              <input
+                type="number"
+                id="noOfDosingPoints"
+                step="1"
+                min="1"
+                placeholder="1"
+                value="1"
+              />
+            </div>
+          </div>
+          <div id="dosingPointsContainer"></div>
+        </div>
+        <!-- BOQ Configuration -->
+        <div class="section">
+          <h3 class="section-title">BOQ Configuration</h3>
+
+          <div class="input-grid">
+            <div class="input-group">
+              <label>No of Working System</label>
+              <input type="number" id="workingSystem" value="1" min="1" />
+            </div>
+
+            <div class="input-group">
+              <label>No of Standby System</label>
+              <input type="number" id="standbySystem" value="1" min="0" />
+            </div>
+
+            <div class="input-group">
+              <label>CS Gas Line Length (m)</label>
+              <input type="number" id="csGasLineLength" value="0" />
+            </div>
+
+            <div class="input-group">
+              <label>UPVC Gas Line Length (m)</label>
+              <input type="number" id="upvcGasLineLength" value="0" />
+            </div>
+
+            <div class="input-group">
+              <label>Solution Line Length (m) (Client Scope)</label>
+              <input type="number" id="solutionLineClientScope" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-container">
+          <button class="btn" onclick="calculate()">Calculate Results</button>
+          <button
+            class="btn"
+            style="
+              background: linear-gradient(135deg, #ff3366 0%, #ff6b9d 100%);
+            "
+            onclick="resetForm()"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="results" id="results">
+        <h2 class="results-title">Calculation Results</h2>
+        <div class="result-grid" id="mainResults"></div>
+        <div class="diffuser-results" id="diffuserResults"></div>
+        <div id="boqResults"></div>
+      </div>
+    </div>
+
+    <script>
+      // Constants
+      const MOLECULAR_WEIGHT = 70.9;
+      const AMBIENT_TEMP = 30;
+      const PRESSURE_GAUGE = -0.5;
+
+      // Generate dosing points inputs
+      document
+        .getElementById("noOfDosingPoints")
+        .addEventListener("change", function () {
+          generateDosingPointsInputs(parseInt(this.value) || 1);
+        });
+
+      function generateDosingPointsInputs(count) {
+        const container = document.getElementById("dosingPointsContainer");
+        container.innerHTML = "";
+
+        for (let i = 1; i <= count; i++) {
+          const dosingPoint = document.createElement("div");
+          dosingPoint.className = "dosing-point";
+          dosingPoint.innerHTML = `
+                    <div class="dosing-point-title">Dosing Point ${i}</div>
+                    <div class="input-grid">
+                        <div class="input-group">
+                            <label>Dosage (ppm)</label>
+                            <input type="number" id="dosage_${i}" step="0.01" placeholder="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Demand (ppm)</label>
+                            <input type="number" id="demand_${i}" step="0.01" placeholder="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Residual (ppm)</label>
+                            <input type="number" id="residual_${i}" step="0.01" placeholder="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Solution Strength (ppm)</label>
+                            <input type="number" id="solutionStrength_${i}" step="0.01" placeholder="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Input Velocity Diffuser (m/s)</label>
+                            <input type="number" id="velocityDiffuser_${i}" step="0.01" placeholder="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Input Velocity Diffuser Hole (m/s)</label>
+                            <input type="number" id="velocityDiffuserHole_${i}" step="0.01" placeholder="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Diameter of Hole (mm)</label>
+                            <input type="number" id="diameterHole_${i}" step="0.01" placeholder="0">
+                        </div>
+                        <div class="input-group">
+                            <label>C-C Spacing along Length (mm)</label>
+                            <input type="number" id="ccSpacingLength_${i}" step="0.01" placeholder="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Margin Space on Both Sides (mm)</label>
+                            <input type="number" id="marginSpace_${i}" step="0.01" placeholder="0">
+                        </div>
+                    </div>
+                `;
+          container.appendChild(dosingPoint);
+        }
+      }
+
+      // Initialize with 1 dosing point
+      generateDosingPointsInputs(1);
+
+      function getInputValue(id) {
+        const value = parseFloat(document.getElementById(id).value);
+        return isNaN(value) ? 0 : value;
+      }
+
+      function roundUpToQuarter(value) {
+        const decimal = value - Math.floor(value);
+        if (decimal === 0) return value;
+        if (decimal <= 0.25) return Math.floor(value) + 0.25;
+        if (decimal <= 0.5) return Math.floor(value) + 0.5;
+        if (decimal <= 0.75) return Math.floor(value) + 0.75;
+        return Math.ceil(value);
+      }
+
+      function calculateFrictionFactor(reynoldsNumber, relativeRoughness) {
+        const f4000 =
+          0.25 /
+          Math.pow(
+            Math.log10(
+              relativeRoughness / 3.7 +
+                5.74 / Math.pow(4000, 0.9) -
+                (5.74 / Math.pow(4000, 0.9) - 6.09 / Math.pow(4000, 1.1109)) /
+                  (1 + 0.0002 * Math.pow(4000 * relativeRoughness, 1.5)),
+            ),
+            2,
+          );
+
+        if (reynoldsNumber < 2000) {
+          return 64 / reynoldsNumber;
+        } else if (reynoldsNumber >= 2000 && reynoldsNumber <= 4000) {
+          return (
+            64 / 2000 + ((reynoldsNumber - 2000) * (f4000 - 64 / 2000)) / 2000
+          );
+        } else {
+          return (
+            0.25 /
+            Math.pow(
+              Math.log10(
+                relativeRoughness / 3.7 +
+                  5.74 / Math.pow(reynoldsNumber, 0.9) -
+                  (5.74 / Math.pow(reynoldsNumber, 0.9) -
+                    6.09 / Math.pow(reynoldsNumber, 1.1109)) /
+                    (1 +
+                      0.0002 *
+                        Math.pow(reynoldsNumber * relativeRoughness, 1.5)),
+              ),
+              2,
+            )
+          );
+        }
+      }
+
+      function findLargestDivisor(num) {
+        const sqrt = Math.sqrt(num);
+        for (let i = Math.floor(sqrt); i >= 1; i--) {
+          if (num % i === 0) {
+            return i;
+          }
+        }
+        return 1;
+      }
+
+      function calculate() {
+        try {
+          // Clear errors
+          document.getElementById("errorContainer").innerHTML = "";
+
+          // Get basic inputs
+          const workingTime = getInputValue("workingTime");
+          const flowRateM3 = getInputValue("flowRateM3");
+          const flowRateKg = getInputValue("flowRateKg");
+          const noOfDosingPoints =
+            parseInt(document.getElementById("noOfDosingPoints").value) || 1;
+          const workingSystem = getInputValue("workingSystem");
+
+          const standbySystem = getInputValue("standbySystem");
+
+          const totalSystem = workingSystem + standbySystem;
+
+          const csGasLineLength = getInputValue("csGasLineLength");
+
+          const upvcGasLineLength = getInputValue("upvcGasLineLength");
+
+          const solutionLineClientScope = getInputValue(
+            "solutionLineClientScope",
+          );
+
+          // Validation
+          if (workingTime <= 0) {
+            throw new Error("Working Time must be greater than 0");
+          }
+          if (flowRateM3 === 0 && flowRateKg === 0) {
+            throw new Error(
+              "Either Flow Rate (m³/hr) or Flow Rate (kg/hr) must be filled",
+            );
+          }
+
+          // Calculate Required Chlorine and Chlorination Capacity for each dosing point
+          let chlorinationCapacities = [];
+          let requiredChlorines = [];
+
+          for (let i = 1; i <= noOfDosingPoints; i++) {
+            const dosage = getInputValue(`dosage_${i}`);
+            const demand = getInputValue(`demand_${i}`);
+            const residual = getInputValue(`residual_${i}`);
+
+            let requiredChlorine = 0;
+
+            if (flowRateKg > 0) {
+              requiredChlorine = flowRateKg * 1000;
+            } else if (dosage > 0) {
+              requiredChlorine = flowRateM3 * dosage;
+            } else if (demand > 0 || residual > 0) {
+              requiredChlorine = flowRateM3 * (demand + residual);
+            }
+
+            requiredChlorines.push(requiredChlorine);
+            const chlorinationCapacity =
+              (requiredChlorine * 3) / 125 / workingTime;
+            chlorinationCapacities.push(chlorinationCapacity);
+          }
+
+          // System Capacity (round to multiple of 5)
+          const sumCapacity = chlorinationCapacities.reduce((a, b) => a + b, 0);
+          const systemCapacity = Math.ceil(sumCapacity / 5) * 5;
+
+          // Motive Water Flow Rate
+          const motiveWaterFlowRate = systemCapacity / 2;
+
+          // Tonner Requirement
+          const tonnerRequirement = Math.ceil(
+            (systemCapacity * workingTime) / 31,
+          );
+
+          // Vacuum gas flow rate
+          const vacuumGasFlowRate =
+            (0.08314 * (AMBIENT_TEMP + 273.15) * systemCapacity) /
+            ((PRESSURE_GAUGE + 1.013) * MOLECULAR_WEIGHT);
+
+          // Velocity inputs
+          let velocityGas = getInputValue("velocityGas");
+          let velocitySuction = getInputValue("velocitySuction");
+          let velocityDischarge = getInputValue("velocityDischarge");
+          let velocitySolution = getInputValue("velocitySolution");
+
+          // Calculate default velocities if not provided
+          if (velocitySuction === 0) {
+            velocitySuction = 0.95 * Math.pow(motiveWaterFlowRate, 0.45);
+          }
+          if (velocityDischarge === 0) {
+            velocityDischarge = 0.95 * Math.pow(motiveWaterFlowRate, 0.45);
+          }
+          if (velocitySolution === 0) {
+            velocitySolution = 0.95 * Math.pow(systemCapacity / 2, 0.45);
+          }
+
+          // Line Sizes
+          const gasLineSize = roundUpToQuarter(
+            Math.sqrt(vacuumGasFlowRate / (velocityGas * 2826)) * 39.37,
+          );
+          const suctionLineSize = roundUpToQuarter(
+            Math.sqrt(motiveWaterFlowRate / (velocitySuction * 2826)) * 39.37,
+          );
+          const dischargeLineSize = roundUpToQuarter(
+            Math.sqrt(motiveWaterFlowRate / (velocityDischarge * 2826)) * 39.37,
+          );
+
+          // Suction Line Calculations
+          const reynoldsSuction =
+            (25400 * motiveWaterFlowRate) / (1.8232 * suctionLineSize);
+          const relativeRoughnessSuction =
+            getInputValue("roughnessSuction") / (suctionLineSize * 25.4);
+          const frictionFactorSuction = calculateFrictionFactor(
+            reynoldsSuction,
+            relativeRoughnessSuction,
+          );
+
+          // K suction
+          const kSuction =
+            getInputValue("elbow90Suction") * 0.9 +
+            getInputValue("elbow45Suction") * 0.35 +
+            getInputValue("elbowLRSuction") * 0.25 +
+            getInputValue("teeStraightSuction") * 0.6 +
+            getInputValue("teeBranchSuction") * 1.9 +
+            getInputValue("gateValveSuction") * 0.175 +
+            getInputValue("ballValveSuction") * 0.075 +
+            getInputValue("manifoldValveSuction") * 1.5 +
+            getInputValue("globeValveSuction") * 9 +
+            getInputValue("swingCheckSuction") * 2.25 +
+            getInputValue("butterflyValveSuction") * 0.85 +
+            getInputValue("diaphragmValveSuction") * 2.75 +
+            getInputValue("nrvSuction") * 2.5 +
+            getInputValue("flowmeterSuction") * 3 +
+            getInputValue("unionSuction") * 0.09 +
+            getInputValue("connectorSuction") * 0.4 +
+            getInputValue("couplingSuction") * 0.06 +
+            getInputValue("reducerSuction") * 0.75 +
+            getInputValue("reducerTaperedSuction") * 0.15;
+
+          // Suction NPSH Available
+          const suctionNPSH =
+            10.09 +
+            10.19368 * getInputValue("pSuction") +
+            getInputValue("zSuctionSurface") -
+            getInputValue("zSuctionCenterline") -
+            (frictionFactorSuction *
+              getInputValue("lengthSuction") *
+              motiveWaterFlowRate) /
+              (0.90869 * Math.pow(suctionLineSize, 3)) +
+            (kSuction * motiveWaterFlowRate) /
+              (35.7752 * Math.pow(suctionLineSize, 2));
+
+          // Discharge Line Calculations
+          const reynoldsDischarge =
+            (25400 * motiveWaterFlowRate) / (1.8232 * dischargeLineSize);
+          const relativeRoughnessDischarge =
+            getInputValue("roughnessDischarge") / (dischargeLineSize * 25.4);
+          const frictionFactorDischarge = calculateFrictionFactor(
+            reynoldsDischarge,
+            relativeRoughnessDischarge,
+          );
+
+          // K discharge
+          const kDischarge =
+            getInputValue("elbow90Discharge") * 0.9 +
+            getInputValue("elbow45Discharge") * 0.35 +
+            getInputValue("elbowLRDischarge") * 0.25 +
+            getInputValue("teeStraightDischarge") * 0.6 +
+            getInputValue("teeBranchDischarge") * 1.9 +
+            getInputValue("gateValveDischarge") * 0.175 +
+            getInputValue("ballValveDischarge") * 0.075 +
+            getInputValue("manifoldValveDischarge") * 1.5 +
+            getInputValue("globeValveDischarge") * 9 +
+            getInputValue("swingCheckDischarge") * 2.25 +
+            getInputValue("butterflyValveDischarge") * 0.85 +
+            getInputValue("diaphragmValveDischarge") * 2.75 +
+            getInputValue("nrvDischarge") * 2.5 +
+            getInputValue("flowmeterDischarge") * 3 +
+            getInputValue("unionDischarge") * 0.09 +
+            getInputValue("connectorDischarge") * 0.4 +
+            getInputValue("couplingDischarge") * 0.06 +
+            getInputValue("reducerDischarge") * 0.75 +
+            getInputValue("reducerTaperedDischarge") * 0.15;
+
+          // Total Dynamic Head
+          const totalDynamicHead =
+            10 *
+            ((frictionFactorDischarge *
+              getInputValue("lengthDischarge") *
+              motiveWaterFlowRate) /
+              (0.90869 * dischargeLineSize) +
+              (kDischarge * motiveWaterFlowRate) /
+                (35.7752 * Math.pow(dischargeLineSize, 2)) +
+              10.19368 * getInputValue("pDischarge") +
+              getInputValue("zDischargeSurface") -
+              getInputValue("zDischargeCenterline"));
+
+          // Injector Nozzle Size
+          const pInjectorLoss = getInputValue("pInjectorLoss");
+          const injectorNozzleSize = Math.sqrt(
+            (57.07 * motiveWaterFlowRate) /
+              Math.sqrt(2 * (pInjectorLoss - PRESSURE_GAUGE)),
+          );
+
+          // Solution Line Size
+          const solutionLineSize = roundUpToQuarter(
+            39.37 * Math.sqrt(systemCapacity / (5652 * velocitySolution)),
+          );
+
+          // Display main results
+          displayMainResults({
+            systemCapacity,
+            motiveWaterFlowRate,
+            tonnerRequirement,
+            vacuumGasFlowRate,
+            gasLineSize,
+            suctionLineSize,
+            dischargeLineSize,
+            suctionNPSH,
+            totalDynamicHead,
+            injectorNozzleSize,
+            solutionLineSize,
+          });
+
+          //  diffuser results for each dosing point
+          displayDiffuserResults(
+            noOfDosingPoints,
+            requiredChlorines,
+            workingTime,
+            motiveWaterFlowRate,
+            solutionLineSize,
+          );
+          const boqData = generateBOQData({
+            tonnerRequirement,
+
+            totalSystem,
+
+            noOfDosingPoints,
+
+            csGasLineLength,
+
+            upvcGasLineLength,
+
+            solutionLineClientScope,
+
+            lengthDischarge: getInputValue("lengthDischarge"),
+          });
+
+          displayBOQ(boqData);
+
+          function generateBOQData(data) {
+            const {
+              tonnerRequirement,
+              totalSystem,
+              noOfDosingPoints,
+              csGasLineLength,
+              upvcGasLineLength,
+              solutionLineClientScope,
+              lengthDischarge,
+            } = data;
+
+            return [
+              // 1. TONNER AREA
+
+              {
+                area: "1. TONNER AREA",
+                items: [
+                  {
+                    slNo: 1,
+                    item: "Tonner Roller Support",
+                    logic: "Equal to number of tonners",
+                    qty: tonnerRequirement,
+                    unit: "Set",
+                    price: 6750,
+                  },
+
+                  {
+                    slNo: 2,
+                    item: "Chlorine Tonner",
+                    logic: "Equal to number of tonners",
+                    qty: tonnerRequirement,
+                    unit: "No",
+                    price: 145000,
+                  },
+
+                  {
+                    slNo: 3,
+                    item: "Half Hood",
+                    logic: "Equal to number of tonners",
+                    qty: tonnerRequirement,
+                    unit: "No",
+                    price: 14500,
+                  },
+
+                  {
+                    slNo: 4,
+                    item: "Additional Ton Valve with Yoke",
+                    logic: "Equal to number of tonners",
+                    qty: tonnerRequirement,
+                    unit: "Set",
+                    price: 5760,
+                  },
+
+                  {
+                    slNo: 5,
+                    item: "Flexible Copper Coil Tube",
+                    logic: "Equal to number of tonners",
+                    qty: tonnerRequirement,
+                    unit: "No",
+                    price: 4000,
+                  },
+
+                  {
+                    slNo: 6,
+                    item: "Manifold Valve",
+                    logic: "Equal to number of tonners",
+                    qty: tonnerRequirement,
+                    unit: "No",
+                    price: 4500,
+                  },
+
+                  {
+                    slNo: 7,
+                    item: "Tonner Manifold System",
+                    logic: "Default = 1 system",
+                    qty: 1,
+                    unit: "Set",
+                    price: 75000,
+                  },
+
+                  {
+                    slNo: 8,
+                    item: "Pressure Gauge",
+                    logic: "Equal to number of tonners",
+                    qty: tonnerRequirement,
+                    unit: "No",
+                    price: 12450,
+                  },
+
+                  {
+                    slNo: 9,
+                    item: "Pressure Transmitter",
+                    logic: "Equal to number of tonners",
+                    qty: tonnerRequirement,
+                    unit: "No",
+                    price: 18540,
+                  },
+
+                  {
+                    slNo: 10,
+                    item: "Isolation Valve",
+                    logic: "Pressure Gauge qty + Pressure Transmitter qty",
+                    qty: tonnerRequirement * 2,
+                    unit: "Nos",
+                    price: 14500,
+                  },
+
+                  {
+                    slNo: 11,
+                    item: "Auto Shut-off/Change-over Valve",
+                    logic: "Default = 1",
+                    qty: 1,
+                    unit: "No",
+                    price: 45000,
+                  },
+
+                  {
+                    slNo: 12,
+                    item: "Flexible Connector",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "No",
+                    price: 2500,
+                  },
+
+                  {
+                    slNo: 13,
+                    item: "Teflon Gaskets",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Nos",
+                    price: 120,
+                  },
+
+                  {
+                    slNo: 14,
+                    item: "Tonner Stand Anchor Bolts",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Nos",
+                    price: 100,
+                  },
+
+                  {
+                    slNo: 15,
+                    item: "Fasteners (Bolt/Nut/Washer)",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Lot",
+                    price: 100,
+                  },
+                ],
+              },
+
+              // 2. CHLORINATOR AREA
+
+              {
+                area: "2. CHLORINATOR AREA",
+                items: [
+                  {
+                    slNo: 16,
+                    item: "Gas Filter",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 22000,
+                  },
+
+                  {
+                    slNo: 17,
+                    item: "Ball Valve",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "Nos",
+                    price: 14500,
+                  },
+
+                  {
+                    slNo: 18,
+                    item: "Pressure Reducing Valve",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 22000,
+                  },
+
+                  {
+                    slNo: 19,
+                    item: "Pressure Gauge",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 12450,
+                  },
+
+                  {
+                    slNo: 20,
+                    item: "Isolation Valve",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 14500,
+                  },
+
+                  {
+                    slNo: 21,
+                    item: "Automatic Vacuum Regulator (AVR)",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 28500,
+                  },
+
+                  {
+                    slNo: 22,
+                    item: "Pressure Relief Valve",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 6500,
+                  },
+
+                  {
+                    slNo: 23,
+                    item: "Chlorinator",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 24000,
+                  },
+
+                  {
+                    slNo: 24,
+                    item: "Rotameter",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 12500,
+                  },
+
+                  {
+                    slNo: 25,
+                    item: "Flow Control Valve",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 12500,
+                  },
+
+                  {
+                    slNo: 26,
+                    item: "Pressure Regulator",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 18500,
+                  },
+
+                  {
+                    slNo: 27,
+                    item: "Vacuum Relief Valve",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 6500,
+                  },
+
+                  {
+                    slNo: 28,
+                    item: "Vacuum Gauge",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 12450,
+                  },
+
+                  {
+                    slNo: 29,
+                    item: "Drain Relief Valve",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 6500,
+                  },
+
+                  {
+                    slNo: 30,
+                    item: "Non Return Valve",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 6500,
+                  },
+
+                  {
+                    slNo: 31,
+                    item: "Ball Valve",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "Nos",
+                    price: 14500,
+                  },
+
+                  {
+                    slNo: 32,
+                    item: "Interconnecting Pipe",
+                    logic: "CS Gas Line Length",
+                    qty: csGasLineLength,
+                    unit: "M",
+                    price: 1650,
+                  },
+
+                  {
+                    slNo: 33,
+                    item: "Interconnecting Pipe",
+                    logic: "UPVC Gas Line Length",
+                    qty: upvcGasLineLength,
+                    unit: "M",
+                    price: 1200,
+                  },
+
+                  {
+                    slNo: 34,
+                    item: "Tube fittings & ferrules",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Lot",
+                    price: 20000,
+                  },
+
+                  {
+                    slNo: 35,
+                    item: "Pipe Supports & Clamps",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Nos",
+                    price: 40000,
+                  },
+                ],
+              },
+
+              // 3. BOOSTER PUMP AREA
+
+              {
+                area: "3. BOOSTER PUMP AREA",
+                items: [
+                  {
+                    slNo: 36,
+                    item: "Basket Type Strainer",
+                    logic: "Default = 1",
+                    qty: 1,
+                    unit: "No",
+                    price: 34000,
+                  },
+
+                  {
+                    slNo: 37,
+                    item: "Butterfly Valve (Inlet)",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 28500,
+                  },
+
+                  {
+                    slNo: 38,
+                    item: "Butterfly Valve (Outlet)",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 26500,
+                  },
+
+                  {
+                    slNo: 39,
+                    item: "Booster Pump",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 165000,
+                  },
+
+                  {
+                    slNo: 40,
+                    item: "Local Push Button Station",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 14500,
+                  },
+
+                  {
+                    slNo: 41,
+                    item: "Pressure Gauge",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 12450,
+                  },
+
+                  {
+                    slNo: 42,
+                    item: "Isolation Valve",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "Nos",
+                    price: 6000,
+                  },
+
+                  {
+                    slNo: 43,
+                    item: "Check Valve",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 12450,
+                  },
+
+                  {
+                    slNo: 44,
+                    item: "Pump Suction Pipe",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "M",
+                    price: 1850,
+                  },
+
+                  {
+                    slNo: 45,
+                    item: "Pump Discharge Pipe",
+                    logic: "Discharge Pipe Line Length",
+                    qty: lengthDischarge,
+                    unit: "M",
+                    price: 1850,
+                  },
+
+                  {
+                    slNo: 46,
+                    item: "Flexible Coupling",
+                    logic: "If required",
+                    qty: 0,
+                    unit: "Set",
+                    price: 8500,
+                  },
+
+                  {
+                    slNo: 47,
+                    item: "Anti-vibration Pads",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Set",
+                    price: 8500,
+                  },
+
+                  {
+                    slNo: 48,
+                    item: "Pump Foundation Bolts",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Nos",
+                    price: 1500,
+                  },
+                ],
+              },
+
+              // 4. INJECTOR / DOSING AREA
+
+              {
+                area: "4. INJECTOR / DOSING AREA",
+                items: [
+                  {
+                    slNo: 49,
+                    item: "Injector",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 28500,
+                  },
+
+                  {
+                    slNo: 50,
+                    item: "Check Valve",
+                    logic: "No of Working + Standby System",
+                    qty: totalSystem,
+                    unit: "No",
+                    price: 18500,
+                  },
+
+                  {
+                    slNo: 51,
+                    item: "Diaphragm Valve",
+                    logic: "( No of Working + Standby System ) * 2",
+                    qty: totalSystem * 2,
+                    unit: "No",
+                    price: 24000,
+                  },
+
+                  {
+                    slNo: 52,
+                    item: "Solution Pipe (Injector to Diffuser)",
+                    logic:
+                      "Discharge Pipe Line Length - solution line length (client scope)",
+                    qty: Math.max(lengthDischarge - solutionLineClientScope, 0),
+                    unit: "M",
+                    price: 1850,
+                  },
+
+                  {
+                    slNo: "52A",
+                    item: "Solution Pipe (Client Scope)",
+                    logic: "solution line length (client scope)",
+                    qty: solutionLineClientScope,
+                    unit: "M",
+                    price: 0,
+                  },
+
+                  {
+                    slNo: 53,
+                    item: "Elbows / Tees / Reducers",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Lot",
+                    price: 20000,
+                  },
+
+                  {
+                    slNo: 54,
+                    item: "Unions",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Nos",
+                    price: 3000,
+                  },
+
+                  {
+                    slNo: 55,
+                    item: "Pipe Clamps",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Nos",
+                    price: 100,
+                  },
+
+                  {
+                    slNo: 56,
+                    item: "U-Bolts",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Nos",
+                    price: 100,
+                  },
+
+                  {
+                    slNo: 57,
+                    item: "Threaded Rods",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "M",
+                    price: 200,
+                  },
+
+                  {
+                    slNo: 58,
+                    item: "Anchor Fasteners",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Nos",
+                    price: 150,
+                  },
+
+                  {
+                    slNo: 59,
+                    item: "Gaskets",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Nos",
+                    price: 20,
+                  },
+
+                  {
+                    slNo: 60,
+                    item: "PTFE Tape",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Nos",
+                    price: 120,
+                  },
+                ],
+              },
+
+              // 5. ELECTRICAL & INSTRUMENTATION
+
+              {
+                area: "5. ELECTRICAL & INSTRUMENTATION",
+                items: [
+                  {
+                    slNo: 61,
+                    item: "Control Panel",
+                    logic: "Fixed = 1",
+                    qty: 1,
+                    unit: "No",
+                    price: 545000,
+                  },
+
+                  {
+                    slNo: 62,
+                    item: "Chlorine Leak Detector (2 Sensors)",
+                    logic: "Fixed = 1",
+                    qty: 1,
+                    unit: "Set",
+                    price: 64500,
+                  },
+
+                  {
+                    slNo: 63,
+                    item: "Hooter + Beacon",
+                    logic: "Fixed = 1",
+                    qty: 1,
+                    unit: "Set",
+                    price: 14500,
+                  },
+
+                  {
+                    slNo: 64,
+                    item: "FRC Analyser",
+                    logic: "Fixed = 1",
+                    qty: 1,
+                    unit: "Set",
+                    price: 0,
+                  },
+
+                  {
+                    slNo: 65,
+                    item: "Power Cable",
+                    logic: "As required",
+                    qty: 40,
+                    unit: "M",
+                    price: 240,
+                  },
+
+                  {
+                    slNo: 66,
+                    item: "Control Cable",
+                    logic: "As required",
+                    qty: 20,
+                    unit: "M",
+                    price: 300,
+                  },
+
+                  {
+                    slNo: 67,
+                    item: "Instrument Cable",
+                    logic: "As required",
+                    qty: 40,
+                    unit: "M",
+                    price: 300,
+                  },
+
+                  {
+                    slNo: 68,
+                    item: "Cable Tray",
+                    logic: "As required",
+                    qty: 60,
+                    unit: "M",
+                    price: 390,
+                  },
+
+                  {
+                    slNo: 69,
+                    item: "Cable Tray Supports",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Set",
+                    price: 1200,
+                  },
+
+                  {
+                    slNo: 70,
+                    item: "Cable Glands",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Nos",
+                    price: 650,
+                  },
+
+                  {
+                    slNo: 71,
+                    item: "Cable Lugs",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Nos",
+                    price: 15000,
+                  },
+
+                  {
+                    slNo: 72,
+                    item: "Ferrules",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Nos",
+                    price: 8000,
+                  },
+
+                  {
+                    slNo: 73,
+                    item: "Junction Boxes",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Nos",
+                    price: 15000,
+                  },
+
+                  {
+                    slNo: 74,
+                    item: "Earthing Cable (Client Scope)",
+                    logic: "Earthing route length",
+                    qty: 0,
+                    unit: "M",
+                    price: 0,
+                  },
+                ],
+              },
+
+              // 6. STRUCTURAL + CIVIL + GENERAL
+
+              {
+                area: "6. STRUCTURAL + CIVIL + GENERAL",
+                items: [
+                  {
+                    slNo: 75,
+                    item: "Base Frame / Skid",
+                    logic: "Fixed = 1",
+                    qty: 1,
+                    unit: "Set",
+                    price: 240000,
+                  },
+
+                  {
+                    slNo: 76,
+                    item: "Equipment Supports",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Kg",
+                    price: 145000,
+                  },
+
+                  {
+                    slNo: 77,
+                    item: "Grouting Material",
+                    logic: "Lot",
+                    qty: 1,
+                    unit: "Lot",
+                    price: 0,
+                  },
+
+                  {
+                    slNo: 78,
+                    item: "Painting",
+                    logic: "Lot",
+                    qty: 1,
+                    unit: "Lot",
+                    price: 0,
+                  },
+
+                  {
+                    slNo: 79,
+                    item: "Name Plates",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Nos",
+                    price: 8500,
+                  },
+
+                  {
+                    slNo: 80,
+                    item: "Danger Boards",
+                    logic: "As required",
+                    qty: 0,
+                    unit: "Nos",
+                    price: 25000,
+                  },
+                ],
+              },
+
+              // 7. DIFFUSER AREA
+
+              {
+                area: "7. DIFFUSER AREA",
+                items: [
+                  {
+                    slNo: 81,
+                    item: "Diffuser",
+                    logic: "Equal to number of dosing points",
+                    qty: noOfDosingPoints,
+                    unit: "No",
+                    price: 14500,
+                  },
+
+                  {
+                    slNo: 82,
+                    item: "Rotameter",
+                    logic: "Equal to number of dosing points",
+                    qty: noOfDosingPoints,
+                    unit: "No",
+                    price: 0,
+                  },
+                ],
+              },
+            ];
+          }
+
+          function displayBOQ(areas) {
+            const boqResults = document.getElementById("boqResults");
+
+            let grandTotal = 0;
+
+            let html = `
+    <div class="results show boq-wrapper">
+      <h2 class="results-title">Generated BOQ</h2>
+  `;
+
+            areas.forEach((area, areaIndex) => {
+              let areaTotal = 0;
+
+              html += `
+      <div class="boq-area-title">${area.area}</div>
+
+      <table class="boq-table">
+
+        <thead>
+          <tr>
+            <th>Sl.No</th>
+            <th>Item Description</th>
+            <th>Qty</th>
+            <th>Unit</th>
+            <th>Unit Price</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+
+        <tbody>
+    `;
+
+              area.items.forEach((item, itemIndex) => {
+                const total = item.qty * item.price;
+
+                areaTotal += total;
+
+                html += `
+        <tr>
+
+          <td>${item.slNo}</td>
+
+          <td>${item.item}</td>
+
+        
+
+          <td>
+            <input
+              type="number"
+              value="${item.qty}"
+              class="boq-qty"
+            />
+          </td>
+
+          <td>${item.unit}</td>
+
+          <td>
+            <input
+              type="number"
+              value="${item.price}"
+              class="boq-price"
+            />
+          </td>
+
+          <td class="boq-total">
+            ${total.toFixed(2)}
+          </td>
+
+        </tr>
+      `;
+              });
+
+              grandTotal += areaTotal;
+
+              html += `
+        </tbody>
+      </table>
+
+      <div class="area-total">
+        Area Total : ₹ ${areaTotal.toLocaleString()}
+      </div>
+    `;
+            });
+
+            html += `
+      <div class="grand-total">
+        GRAND TOTAL : ₹ ${grandTotal.toLocaleString()}
+      </div>
+    </div>
+  `;
+
+            boqResults.innerHTML = html;
+
+            attachBOQEvents();
+          }
+
+          function attachBOQEvents() {
+            const qtyInputs = document.querySelectorAll(".boq-qty");
+            const priceInputs = document.querySelectorAll(".boq-price");
+
+            [...qtyInputs, ...priceInputs].forEach((input) => {
+              input.addEventListener("input", () => {
+                const rows = document.querySelectorAll(".boq-table tbody tr");
+
+                let grandTotal = 0;
+
+                rows.forEach((row) => {
+                  const qty =
+                    parseFloat(row.querySelector(".boq-qty").value) || 0;
+
+                  const price =
+                    parseFloat(row.querySelector(".boq-price").value) || 0;
+
+                  const total = qty * price;
+
+                  row.querySelector(".boq-total").innerText = total.toFixed(2);
+
+                  grandTotal += total;
+                });
+
+                document.querySelector(".grand-total").innerHTML =
+                  `GRAND TOTAL : ₹ ${grandTotal.toLocaleString()}`;
+              });
+            });
+          }
+
+          // Show results section
+          document.getElementById("results").classList.add("show");
+          document
+            .getElementById("results")
+            .scrollIntoView({ behavior: "smooth" });
+        } catch (error) {
+          document.getElementById("errorContainer").innerHTML = `
+                    <div class="error-message">${error.message}</div>
+                `;
+        }
+      }
+
+      function displayMainResults(results) {
+        const mainResults = document.getElementById("mainResults");
+        mainResults.innerHTML = `
+                <div class="result-card">
+                    <div class="result-label">System Capacity</div>
+                    <div class="result-value">${results.systemCapacity.toFixed(2)} <span class="result-unit">kg/hr</span></div>
+                </div>
+                <div class="result-card">
+                    <div class="result-label">Motive Water Flow Rate</div>
+                    <div class="result-value">${results.motiveWaterFlowRate.toFixed(2)} <span class="result-unit">m³/hr</span></div>
+                </div>
+                <div class="result-card">
+                    <div class="result-label">Tonner Requirement</div>
+                    <div class="result-value">${results.tonnerRequirement} <span class="result-unit">nos</span></div>
+                </div>
+                <div class="result-card">
+                    <div class="result-label">Vacuum Gas Flow Rate</div>
+                    <div class="result-value">${results.vacuumGasFlowRate.toFixed(4)} <span class="result-unit">m³/hr</span></div>
+                </div>
+                <div class="result-card">
+                    <div class="result-label">Gas Line Size</div>
+                    <div class="result-value">${results.gasLineSize.toFixed(2)} <span class="result-unit">inch</span></div>
+                </div>
+                <div class="result-card">
+                    <div class="result-label">Suction Water Line Size</div>
+                    <div class="result-value">${results.suctionLineSize.toFixed(2)} <span class="result-unit">inch</span></div>
+                </div>
+                <div class="result-card">
+                    <div class="result-label">Discharge Water Line Size</div>
+                    <div class="result-value">${results.dischargeLineSize.toFixed(2)} <span class="result-unit">inch</span></div>
+                </div>
+                <div class="result-card">
+                    <div class="result-label">Suction NPSH Available</div>
+                    <div class="result-value">${results.suctionNPSH.toFixed(4)} <span class="result-unit">m</span></div>
+                </div>
+                <div class="result-card">
+                    <div class="result-label">Total Dynamic Head</div>
+                    <div class="result-value">${results.totalDynamicHead.toFixed(4)} <span class="result-unit">m</span></div>
+                </div>
+                <div class="result-card">
+                    <div class="result-label">Injector Nozzle Size</div>
+                    <div class="result-value">${results.injectorNozzleSize.toFixed(4)} <span class="result-unit">mm</span></div>
+                </div>
+                <div class="result-card">
+                    <div class="result-label">Solution Line Size</div>
+                    <div class="result-value">${results.solutionLineSize.toFixed(2)} <span class="result-unit">inch</span></div>
+                </div>
+            `;
+      }
+
+      function displayDiffuserResults(
+        noOfDosingPoints,
+        requiredChlorines,
+        workingTime,
+        motiveWaterFlowRate,
+        solutionLineSize,
+      ) {
+        const diffuserResults = document.getElementById("diffuserResults");
+        let html = '<h3 class="section-title">Diffuser Results</h3>';
+
+        for (let i = 1; i <= noOfDosingPoints; i++) {
+          const solutionStrength = getInputValue(`solutionStrength_${i}`);
+          const velocityDiffuser = getInputValue(`velocityDiffuser_${i}`);
+          const velocityDiffuserHole = getInputValue(
+            `velocityDiffuserHole_${i}`,
+          );
+          const diameterHole = getInputValue(`diameterHole_${i}`);
+          const ccSpacingLength = getInputValue(`ccSpacingLength_${i}`);
+          const marginSpace = getInputValue(`marginSpace_${i}`);
+
+          // Diffuser Flow Rate
+          const diffuserFlowRate =
+            (24000 * requiredChlorines[i - 1]) /
+            (workingTime * solutionStrength);
+
+          // Diffuser Line Size
+          const diffuserLineSize =
+            39.37 *
+            Math.sqrt(
+              (4 * diffuserFlowRate) / (3.14 * 3600000 * velocityDiffuser),
+            );
+
+          // Qrate
+          let qrate;
+          if (noOfDosingPoints <= 1) {
+            qrate = motiveWaterFlowRate / 3600;
+          } else {
+            qrate = diffuserFlowRate / 3600000;
+          }
+
+          // No of Holes
+          const diameterHoleM = diameterHole / 1000;
+
+          const noOfHoles = Math.round(
+            qrate /
+              velocityDiffuserHole /
+              ((Math.PI * Math.pow(diameterHoleM, 2)) / 4),
+          );
+
+          // No of Lines
+
+          const adjustedNoOfHoles =
+            noOfHoles % 2 !== 0 ? noOfHoles + 1 : noOfHoles;
+
+          // No of Lines
+          const noOfLines = findLargestDivisor(adjustedNoOfHoles);
+
+          // No of Holes per Line
+          const noOfHolesPerLine = noOfHoles / noOfLines;
+
+          // Pipe Diameter
+          let pipeDiameter;
+          if (noOfDosingPoints > 1) {
+            pipeDiameter = diffuserLineSize;
+          } else {
+            pipeDiameter = solutionLineSize * 0.0254;
+          }
+
+          // C-C Spacing Along Circumference
+          const ccSpacingCircumference = (3.14 * pipeDiameter) / noOfLines;
+
+          // Diffuser Length
+          const diffuserLength =
+            (noOfHolesPerLine - 1) * ccSpacingLength + 2 * marginSpace;
+
+          html += `
+                    <div class="diffuser-card">
+                        <div class="diffuser-title">Diffuser Point ${i}</div>
+                        <div class="result-grid">
+                            <div class="result-card">
+                                <div class="result-label">Diffuser Flow Rate</div>
+                                <div class="result-value">${diffuserFlowRate.toFixed(4)} <span class="result-unit">L/hr</span></div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-label">Diffuser Line Size</div>
+                                <div class="result-value">${diffuserLineSize.toFixed(4)} <span class="result-unit">inch</span></div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-label">No of Holes</div>
+                                <div class="result-value">${noOfHoles}</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-label">No of Lines</div>
+                                <div class="result-value">${noOfLines}</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-label">No of Holes per Line</div>
+                                <div class="result-value">${noOfHolesPerLine.toFixed(0)}</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-label">C-C Spacing along Length</div>
+                                <div class="result-value">${ccSpacingLength.toFixed(2)} <span class="result-unit">mm</span></div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-label">Margin Space on Both Sides</div>
+                                <div class="result-value">${marginSpace.toFixed(2)} <span class="result-unit">mm</span></div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-label">C-C Spacing Along Circumference</div>
+                                <div class="result-value">${ccSpacingCircumference.toFixed(4)} <span class="result-unit">m</span></div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-label">Diffuser Length</div>
+                                <div class="result-value">${diffuserLength.toFixed(2)} <span class="result-unit">mm</span></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+        }
+
+        diffuserResults.innerHTML = html;
+      }
+
+      function resetForm() {
+        document.querySelectorAll("input").forEach((input) => {
+          if (input.id === "noOfDosingPoints") {
+            input.value = "1";
+          } else {
+            input.value = "";
+          }
+        });
+        document.getElementById("results").classList.remove("show");
+        document.getElementById("errorContainer").innerHTML = "";
+        generateDosingPointsInputs(1);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    </script>
+  </body>
+</html>
