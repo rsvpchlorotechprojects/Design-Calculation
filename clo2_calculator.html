@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ClO2 System Calculator</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto+Mono:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-primary: #0a0e1a;
+        --bg-secondary: #12171f;
+        --bg-tertiary: #1a2332;
+        --accent-cyan: #00ffd5;
+        --accent-blue: #0088ff;
+        --accent-purple: #b366ff;
+        --text-primary: #e8f0ff;
+        --text-secondary: #8fa3c4;
+        --border-color: #2a3f5f;
+        --success: #00ff88;
+        --warning: #ffa500;
+        --danger: #ff3366;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        font-family: "Roboto Mono", monospace;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        line-height: 1.6;
+        min-height: 100vh;
+      }
+      .container { max-width: 1400px; margin: 0 auto; padding: 40px 20px; }
+      header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding: 40px 20px;
+        background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+      }
+      h1 {
+        font-family: "Orbitron", sans-serif;
+        font-size: 3rem;
+        font-weight: 900;
+        letter-spacing: 3px;
+        background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-blue) 50%, var(--accent-purple) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+      .subtitle {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+      .calculator-form {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 40px;
+        margin-bottom: 40px;
+      }
+      .group-label {
+        font-family: "Orbitron", sans-serif;
+        color: var(--accent-purple);
+        font-size: 1rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin: 36px 0 14px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border-color);
+      }
+      .group-label:first-child { margin-top: 0; }
+      .section {
+        margin-bottom: 16px;
+        background: var(--bg-tertiary);
+        border-left: 4px solid var(--accent-cyan);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .section-title {
+        font-family: "Orbitron", sans-serif;
+        font-size: 1.05rem;
+        color: var(--accent-cyan);
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 18px 22px;
+        cursor: pointer;
+        user-select: none;
+      }
+      .section-title .chevron { transition: transform 0.2s ease; font-size: 1rem; }
+      .section.collapsed .chevron { transform: rotate(-90deg); }
+      .section-title .count {
+        margin-left: auto;
+        font-family: "Roboto Mono", monospace;
+        font-size: 0.7rem;
+        color: var(--text-secondary);
+        text-transform: none;
+        letter-spacing: 0;
+      }
+      .section-body { padding: 0 22px 22px; }
+      .section.collapsed .section-body { display: none; }
+      .subheader {
+        color: var(--accent-blue);
+        font-family: "Orbitron", sans-serif;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin: 18px 0 10px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--border-color);
+      }
+      .subheader:first-child { margin-top: 0; }
+      .input-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+      }
+      .input-group { display: flex; flex-direction: column; gap: 6px; }
+      label { font-size: 0.78rem; color: var(--text-secondary); letter-spacing: 0.5px; font-weight: 500; }
+      input[type="number"], input[type="text"], select, textarea {
+        background: var(--bg-primary);
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        padding: 10px 12px;
+        color: var(--text-primary);
+        font-family: "Roboto Mono", monospace;
+        font-size: 0.9rem;
+      }
+      select { cursor: pointer; }
+      textarea { min-height: 90px; resize: vertical; }
+      input:focus, select:focus, textarea:focus {
+        outline: none;
+        border-color: var(--accent-cyan);
+        box-shadow: 0 0 0 3px rgba(0, 255, 213, 0.1);
+      }
+      .btn {
+        background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-blue) 100%);
+        color: var(--bg-primary);
+        border: none;
+        border-radius: 4px;
+        padding: 15px 40px;
+        font-family: "Orbitron", sans-serif;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      .btn-small {
+        padding: 8px 16px;
+        font-size: 0.75rem;
+      }
+      .btn-container { display: flex; gap: 20px; justify-content: center; margin-top: 40px; flex-wrap: wrap; }
+      .results { background: #0f141c; border: 1px solid #222b38; border-radius: 8px; padding: 28px; display: none; }
+      .results.show { display: block; }
+      .results-title { font-size: 1.4rem; color: #f8fafc; margin-bottom: 20px; }
+      .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 24px; }
+      .result-card { border-bottom: 1px solid #222b38; padding: 12px 0; }
+      .result-label { font-size: 0.72rem; color: #8ea0b8; margin-bottom: 5px; text-transform: uppercase; }
+      .result-value { font-size: 1.2rem; color: #f8fafc; font-weight: 700; word-break: break-word; }
+      .result-unit { font-size: 0.78rem; color: #8ea0b8; font-weight: 400; margin-left: 5px; }
+      .result-flag-safe { color: var(--success) !important; }
+      .result-flag-warn { color: var(--danger) !important; }
+      .error-message {
+        background: rgba(255, 51, 102, 0.1);
+        border: 1px solid var(--danger);
+        color: var(--danger);
+        padding: 15px 20px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        font-size: 0.9rem;
+      }
+      .expand-controls { display: flex; gap: 10px; justify-content: flex-end; margin-bottom: 16px; }
+      @media (max-width: 768px) {
+        h1 { font-size: 2rem; }
+        .input-grid, .result-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>ClO2 System</h1>
+        <p class="subtitle">Engineering Calculator</p>
+      </header>
+
+      <div class="calculator-form">
+        <div id="errorContainer"></div>
+        <div class="expand-controls">
+          <button class="btn btn-small" type="button" onclick="setAllSections('inputSections', false)">Expand All</button>
+          <button class="btn btn-small" type="button" onclick="setAllSections('inputSections', true)">Collapse All</button>
+        </div>
+        <div id="inputSections"></div>
+
+        <div class="section">
+          <h3 class="section-title" onclick="toggleSection(this)"><span class="chevron">&#9662;</span> Design Report Remark</h3>
+          <div class="section-body">
+            <div class="input-grid">
+              <div class="input-group" style="grid-column: 1 / -1;">
+                <label>Remark</label>
+                <textarea id="designReportRemark" placeholder="Enter any assumptions, clarifications, or client-specific notes for the generated design report">All calculations are based on input data provided.
+Design is subject to final verification during detailed engineering.</textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-container">
+          <button class="btn" onclick="calculate()">Calculate Results</button>
+          <button class="btn" style="background: linear-gradient(135deg, #ff3366 0%, #ff6b9d 100%);" onclick="resetForm()">Reset</button>
+        </div>
+      </div>
+
+      <div class="results" id="results">
+        <h2 class="results-title">Calculation Results</h2>
+        <div class="expand-controls">
+          <button class="btn btn-small" type="button" onclick="setAllSections('outputSections', false)">Expand All</button>
+          <button class="btn btn-small" type="button" onclick="setAllSections('outputSections', true)">Collapse All</button>
+        </div>
+        <div id="outputSections"></div>
+      </div>
+    </div>
+
+    <script src="clo2_calculator.js"></script>
+  </body>
+</html>
